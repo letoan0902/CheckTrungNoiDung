@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiểm Tra Trùng Lặp</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #e8e8e8;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 40px;
+            font-size: 1rem;
+        }
+
+        .input-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #00d9ff;
+            font-size: 1.1rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 250px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            color: #fff;
+            font-family: 'Inter', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #00d9ff;
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.2);
+        }
+
+        textarea::placeholder {
+            color: #666;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-check {
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            color: #1a1a2e;
+        }
+
+        .btn-check:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.3);
+        }
+
+        .btn-clear {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-clear:hover {
+            background: rgba(255, 107, 107, 0.2);
+            border-color: #ff6b6b;
+        }
+
+        .result-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-weight: 600;
+            color: #ff6b6b;
+            font-size: 1.1rem;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .stat-item span {
+            color: #00ff88;
+            font-weight: 600;
+        }
+
+        .duplicates-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .duplicate-item {
+            background: rgba(255, 107, 107, 0.1);
+            border-left: 4px solid #ff6b6b;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-radius: 0 12px 12px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .duplicate-content {
+            flex: 1;
+            word-break: break-all;
+            margin-right: 15px;
+        }
+
+        .duplicate-count {
+            background: #ff6b6b;
+            color: #fff;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .duplicate-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-copy {
+            background: rgba(0, 217, 255, 0.2);
+            border: 1px solid #00d9ff;
+            color: #00d9ff;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .btn-copy:hover {
+            background: #00d9ff;
+            color: #1a1a2e;
+        }
+
+        .btn-copy.copied {
+            background: #00ff88;
+            border-color: #00ff88;
+            color: #1a1a2e;
+        }
+
+        .no-duplicates {
+            text-align: center;
+            padding: 40px;
+            color: #00ff88;
+        }
+
+        .no-duplicates .icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        /* Custom scrollbar */
+        .duplicates-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .duplicates-list::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+
+        .duplicates-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        .duplicates-list::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Line numbers display */
+        .line-numbers {
+            color: #888;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Kiểm Tra Trùng Lặp</h1>
+        <p class="subtitle">Dán nội dung của bạn vào đây, mỗi dòng một nội dung</p>
+
+        <div class="input-section">
+            <label for="content">📝 Nội dung cần kiểm tra:</label>
+            <textarea 
+                id="content" 
+                placeholder="Dán hoặc nhập nội dung vào đây...&#10;Mỗi dòng là một nội dung riêng biệt&#10;Ví dụ:&#10;apple&#10;banana&#10;apple&#10;orange&#10;banana"
+            ></textarea>
+            <div class="button-group">
+                <button class="btn-check" onclick="checkDuplicates()">🔎 Kiểm tra trùng lặp</button>
+                <button class="btn-clear" onclick="clearAll()">🗑️ Xóa tất cả</button>
+            </div>
+        </div>
+
+        <div class="result-section">
+            <div class="result-header">
+                <div class="result-title">📊 Kết quả kiểm tra</div>
+                <div class="stats" id="stats" style="display: none;">
+                    <div class="stat-item">Tổng dòng: <span id="totalLines">0</span></div>
+                    <div class="stat-item">Dòng trùng: <span id="duplicateCount">0</span></div>
+                </div>
+            </div>
+            <div class="duplicates-list" id="resultList">
+                <div class="empty-state">
+                    <p>Nhập nội dung và nhấn "Kiểm tra trùng lặp" để xem kết quả</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function checkDuplicates() {
+            const content = document.getElementById('content').value;
+            const resultList = document.getElementById('resultList');
+            const stats = document.getElementById('stats');
+            
+            // Split content into lines and remove empty lines
+            const lines = content.split('\n').map(line => line.trim()).filter(line => line !== '');
+            
+            if (lines.length === 0) {
+                resultList.innerHTML = '<div class="empty-state"><p>Vui lòng nhập nội dung để kiểm tra</p></div>';
+                stats.style.display = 'none';
+                return;
+            }
+
+            // Count occurrences of each line
+            const lineCount = {};
+            const linePositions = {};
+            
+            lines.forEach((line, index) => {
+                if (lineCount[line]) {
+                    lineCount[line]++;
+                    linePositions[line].push(index + 1);
+                } else {
+                    lineCount[line] = 1;
+                    linePositions[line] = [index + 1];
+                }
+            });
+
+            // Find duplicates
+            const duplicates = Object.entries(lineCount)
+                .filter(([_, count]) => count > 1)
+                .sort((a, b) => b[1] - a[1]); // Sort by count descending
+
+            // Update stats
+            stats.style.display = 'flex';
+            document.getElementById('totalLines').textContent = lines.length;
+            document.getElementById('duplicateCount').textContent = duplicates.length;
+
+            // Display results
+            if (duplicates.length === 0) {
+                resultList.innerHTML = `
+                    <div class="no-duplicates">
+                        <div class="icon">✅</div>
+                        <p>Tuyệt vời! Không có nội dung trùng lặp nào.</p>
+                    </div>
+                `;
+            } else {
+                resultList.innerHTML = duplicates.map(([line, count], index) => `
+                    <div class="duplicate-item" style="animation-delay: ${index * 0.05}s">
+                        <div>
+                            <div class="duplicate-content">${escapeHtml(line)}</div>
+                            <div class="line-numbers">📍 Xuất hiện tại dòng: ${linePositions[line].join(', ')}</div>
+                        </div>
+                        <div class="duplicate-actions">
+                            <button class="btn-copy" onclick="copyToClipboard(this, '${escapeForJs(line)}')">📋 Sao chép</button>
+                            <div class="duplicate-count">${count} lần</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function copyToClipboard(button, text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = '✅ Đã sao chép!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 1500);
+            }).catch(err => {
+                console.error('Lỗi sao chép:', err);
+                alert('Không thể sao chép. Vui lòng thử lại.');
+            });
+        }
+
+        function escapeForJs(text) {
+            return text.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"');
+        }
+
+        function clearAll() {
+            document.getElementById('content').value = '';
+            document.getElementById('resultList').innerHTML = '<div class="empty-state"><p>Nhập nội dung và nhấn "Kiểm tra trùng lặp" để xem kết quả</p></div>';
+            document.getElementById('stats').style.display = 'none';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Auto-check on paste
+        document.getElementById('content').addEventListener('paste', () => {
+            setTimeout(checkDuplicates, 100);
+        });
+    </script>
+</body>
+</html>
